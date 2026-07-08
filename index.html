@@ -1,0 +1,843 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Univens — Accountable Execution Partner</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@300;400;500;600;700&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+/* ── Frozen Design Tokens (DESIGN_TOKENS.md) ── */
+:root{--color-surface:#FFFFFF;--color-content:#1A1C1E;--color-muted:rgba(26,28,30,.6);--color-divider:rgba(26,28,30,.08);--color-accent:#1A1C1E;--color-interactive:#1A1C1E;--color-success:#2D5A27;--color-warning:#A67C00;--color-danger:#B22222;--color-overlay:rgba(255,255,255,.8);--color-noise:rgba(26,28,30,.04);--font-primary:'Manrope',sans-serif;--font-system:'IBM Plex Mono',monospace;--space-xs:4px;--space-sm:8px;--space-md:16px;--space-lg:24px;--space-xl:32px;--space-xxl:48px;--space-huge:64px;--space-epic:96px;--space-legend:128px;--grid-cols:12;--grid-gutter:24px;--poster-padding-x:12vw;--poster-padding-top:100px;--poster-padding-bottom:15vh;--content-max-width:1440px;--narrative-width:60%;--visual-width:40%;--border-thin:1px;--border-medium:2px;--border-radius-none:0px;--border-radius-sm:4px;--stroke-opacity:.08;--elevation-0:none;--elevation-1:0 2px 4px rgba(0,0,0,.05);--elevation-2:0 10px 20px rgba(0,0,0,.1);--duration-fast:200ms;--duration-normal:400ms;--duration-slow:800ms;--duration-immersive:1600ms;--ease-out:cubic-bezier(.16,1,.3,1);--ease-linear:linear;--ease-in-out:cubic-bezier(.42,0,.58,1);--opacity-0:0;--opacity-20:.2;--opacity-40:.4;--opacity-60:.6;--opacity-80:.8;--opacity-100:1;--blur-none:0px;--blur-sm:4px;--blur-md:12px;--blur-lg:24px;--z-ambient:-1;--z-scene:1;--z-visual:2;--z-anchor:3;--z-footer:10;--z-overlay:100;--z-nav:200;--z-cursor:1000;--interact-distance:4px;--interact-delay:100ms;--interact-scale:.98;--scroll-entry-opacity:0;--scroll-entry-translate:20px;--scroll-exit-opacity:.3}
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+html{background:var(--color-surface)}
+body{font-family:var(--font-primary);background:var(--color-surface);color:var(--color-content);font-weight:400;-webkit-font-smoothing:antialiased;-moz-osx-font-smoothing:grayscale;text-rendering:optimizeLegibility;line-height:1.45;font-optical-sizing:auto}
+::selection{background:var(--color-content);color:var(--color-surface)}
+a{color:inherit;text-decoration:none}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.001ms!important;animation-iteration-count:1!important;transition-duration:.001ms!important;scroll-behavior:auto!important}#cursor{display:none!important}#host{display:none!important}#preloader{display:none!important}}
+
+/* ── Cursor (DESIGN_TOKENS.md §10) ── */
+#cursor{position:fixed;inset:0;z-index:var(--z-cursor);pointer-events:none;color:#fff}
+#cursor .dot{position:absolute;width:8px;height:8px;background:#fff;border-radius:50%;transform:translate(-50%,-50%);will-change:transform;mix-blend-mode:difference}
+#cursor .ring{position:absolute;width:32px;height:32px;border:1.5px solid rgba(255,255,255,.7);border-radius:50%;transform:translate(-50%,-50%);will-change:transform;mix-blend-mode:difference;transition:width var(--duration-normal) var(--ease-out),height var(--duration-normal) var(--ease-out),background var(--duration-slow) var(--ease-out),border-color var(--duration-normal) var(--ease-out),opacity var(--duration-fast) var(--ease-out)}
+#cursor .ring.interactive{width:48px;height:48px;border-color:#fff;background:rgba(255,255,255,.08)}
+#cursor .ring.input{width:18px;height:18px;opacity:.3;border-color:rgba(255,255,255,.35)}
+#cursor .ring.thinking{animation:cursorPulse 2s var(--ease-in-out) infinite}
+@keyframes cursorPulse{0%,100%{opacity:.4}50%{opacity:.8}}
+#cursor .lbl{position:absolute;pointer-events:none;font-family:var(--font-primary);font-size:11px;font-weight:400;color:#fff;white-space:nowrap;opacity:0;transition:opacity var(--duration-fast);letter-spacing:-.005em;background:rgba(26,28,30,.72);padding:3px 9px;border-radius:var(--border-radius-sm);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);transform:translateY(-50%)}
+@media(min-width:1024px){body{cursor:none}}
+@media(max-width:1023px){#cursor{display:none!important}}
+
+/* ── Noise (DESIGN_TOKENS.md: --color-noise 0.04) ── */
+#noise{position:fixed;inset:0;z-index:var(--z-ambient);pointer-events:none;opacity:1}
+#noise:after{content:'';position:absolute;inset:0;background-image:url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");background-repeat:repeat;opacity:var(--color-noise)}
+/* Extra noise layer for the 4% effect — applied via CSS background-color with alpha */
+#noise-bg{position:fixed;inset:0;z-index:var(--z-ambient);pointer-events:none;background-color:var(--color-noise)}
+
+/* ── Stage ── */
+.stage{position:fixed;top:0;left:0;width:100%;height:100vh;overflow:hidden;z-index:var(--z-scene)}
+.section-block{position:absolute;inset:0;display:flex;align-items:flex-start;padding:var(--poster-padding-top) var(--poster-padding-x) var(--poster-padding-bottom);opacity:0;pointer-events:none;transition:opacity var(--duration-slow) var(--ease-out)}
+.section-block.active{pointer-events:auto}
+
+/* ── Phase reveals ── */
+.phase-a,.phase-b{opacity:0;transform:translateY(var(--scroll-entry-translate));transition:opacity var(--duration-slow) var(--ease-out),transform var(--duration-slow) var(--ease-out)}
+.phase-a.reveal,.phase-b.reveal{opacity:1!important;transform:translateY(0)!important}
+
+/* ── Nav (z-index: var(--z-nav)) ── */
+nav{position:fixed;top:0;left:0;right:0;z-index:var(--z-nav);display:flex;align-items:center;padding:var(--space-lg) var(--poster-padding-x);pointer-events:none;background:var(--color-overlay);-webkit-backdrop-filter:blur(var(--blur-md));backdrop-filter:blur(var(--blur-md));transition:background var(--duration-normal) var(--ease-out),border-color var(--duration-normal) var(--ease-out);border-bottom:var(--border-thin) solid transparent}
+nav.scrolled{background:var(--color-surface);border-color:var(--color-divider)}
+nav .brand{font-family:var(--font-primary);font-size:15px;font-weight:600;color:var(--color-content);letter-spacing:-.01em;pointer-events:auto;opacity:.8;transition:opacity var(--duration-fast);text-transform:uppercase}
+nav .brand:hover{opacity:1}
+.nav-links{display:flex;align-items:center;gap:var(--space-lg);margin-left:auto;pointer-events:auto}
+.nav-links a{font-family:var(--font-system);font-size:11px;font-weight:400;color:var(--color-muted);letter-spacing:.05em;transition:color var(--duration-fast);text-transform:uppercase;opacity:.5}
+.nav-links a:hover{color:var(--color-content);opacity:1}
+.nav-cta{font-family:var(--font-primary);font-size:13px;font-weight:500;color:var(--color-content);pointer-events:auto;text-decoration:underline;text-underline-offset:4px;transition:opacity var(--duration-fast);opacity:.8;margin-left:var(--space-lg);border:none;background:none;cursor:pointer}
+.nav-cta:hover{opacity:1}
+.ham{display:none;flex-direction:column;gap:5px;background:none;border:none;cursor:pointer;padding:6px;pointer-events:auto;z-index:calc(var(--z-nav) + 1);margin-left:auto}
+.ham-line{display:block;width:22px;height:1.5px;background:var(--color-content);transition:transform var(--duration-normal) var(--ease-out),opacity var(--duration-normal);border-radius:var(--border-radius-none)}
+.ham.open .ham-line:nth-child(1){transform:translateY(6.5px) rotate(45deg)}
+.ham.open .ham-line:nth-child(2){opacity:0}
+.ham.open .ham-line:nth-child(3){transform:translateY(-6.5px) rotate(-45deg)}
+.menu-overlay{position:fixed;inset:0;z-index:var(--z-overlay);display:flex;align-items:center;justify-content:center;pointer-events:none;opacity:0;background:var(--color-surface);transition:opacity var(--duration-slow) var(--ease-out)}
+.menu-overlay.open{pointer-events:auto;opacity:1}
+.menu-inner{display:flex;flex-direction:column;align-items:center;gap:var(--space-sm);transform:translateY(24px);transition:transform var(--duration-slow) var(--ease-out)}
+.menu-overlay.open .menu-inner{transform:translateY(0);transition-delay:.15s}
+.menu-item{font-family:var(--font-primary);font-size:clamp(22px,2.8vw,48px);font-weight:600;color:var(--color-muted);cursor:pointer;transition:color var(--duration-normal) var(--ease-out);padding:var(--space-xs) 0;letter-spacing:-.03em}
+.menu-item:hover{color:var(--color-content)}
+@media(max-width:768px){.nav-links{display:none}.nav-cta{display:none}.ham{display:flex}.menu-cta{display:inline-flex;margin-top:var(--space-lg)}}
+
+/* ── Progress ── */
+.prg{position:fixed;right:clamp(24px,3.5vw,48px);top:50%;transform:translateY(-50%);z-index:calc(var(--z-scene) + 1);height:min(55vh,360px);width:1px;background:var(--color-divider);border-radius:var(--border-radius-none)}
+.prg-mrk{position:absolute;left:50%;width:2px;height:2px;border-radius:50%;background:var(--color-divider);transform:translate(-50%,-50%);transition:all var(--duration-slow) var(--ease-out)}
+.prg-mrk.active{width:6px;height:6px;background:var(--color-content)}
+.prg-dot{position:absolute;top:0;left:50%;width:5px;height:5px;border-radius:50%;background:var(--color-content);transform:translate(-50%,-50%);z-index:1;transition:transform var(--duration-slow) var(--ease-out);box-shadow:0 0 0 0 rgba(26,28,30,.2)}
+.prg-dot.pulse{animation:prgPulse 2s var(--ease-in-out) infinite}
+@keyframes prgPulse{0%,100%{box-shadow:0 0 0 0 rgba(26,28,30,.2)}50%{box-shadow:0 0 0 6px rgba(26,28,30,0)}}
+.prg-lbl{position:absolute;right:100%;top:50%;transform:translateY(-50%);padding-right:var(--space-md);font-family:var(--font-system);font-size:9px;color:var(--color-muted);font-weight:500;letter-spacing:.14em;transition:color var(--duration-fast);white-space:nowrap;text-transform:uppercase}
+@media(max-width:768px){.prg{display:none}}
+
+/* ── Host FSM ── */
+#host{position:fixed;bottom:clamp(24px,3vw,48px);right:var(--poster-padding-x);z-index:calc(var(--z-footer) - 1);max-width:clamp(200px,18vw,320px);pointer-events:none;opacity:0;transform:translateY(var(--space-md));transition:opacity var(--duration-slow) var(--ease-out),transform var(--duration-slow) var(--ease-out);background:var(--color-overlay);-webkit-backdrop-filter:blur(var(--blur-sm));backdrop-filter:blur(var(--blur-sm));border-radius:var(--border-radius-sm);padding:clamp(8px,.6vw,14px)}
+#host.visible{opacity:1;transform:translateY(0)}
+#host .host-avatar{display:flex;align-items:flex-start;gap:var(--space-sm)}
+#host .host-dot{width:5px;height:5px;border-radius:50%;background:var(--color-content);flex-shrink:0;margin-top:7px;transition:background var(--duration-fast)}
+#host .host-text{font-size:clamp(12px,.75vw,14px);color:var(--color-muted);font-weight:400;line-height:1.55}
+@keyframes hostPulse{0%,100%{opacity:.3;transform:scale(1)}50%{opacity:1;transform:scale(1.15)}}
+#host .host-dot.pulse{animation:hostPulse 1.8s var(--ease-in-out) infinite}
+
+/* ── Context memory ── */
+#ctx-memory{position:fixed;top:clamp(90px,12vh,130px);left:var(--poster-padding-x);z-index:calc(var(--z-scene) + 1);font-family:var(--font-system);font-size:9px;color:var(--color-muted);opacity:0;transition:opacity var(--duration-slow);pointer-events:none;max-width:220px;line-height:1.6;font-weight:400;letter-spacing:-.005em}
+#ctx-memory.visible{opacity:1}
+
+/* ── M01: Greeting (ACT I) ── */
+.vp-greeting{align-items:center;justify-content:center;text-align:center}
+.vp-greeting .inner{display:flex;flex-direction:column;align-items:center;gap:var(--space-sm)}
+.vp-greeting .brand-wordmark{font-family:var(--font-primary);font-size:clamp(48px,8vw,96px);font-weight:700;color:var(--color-content);letter-spacing:-.03em;line-height:1.05;text-transform:uppercase}
+.vp-greeting .descriptor{font-family:var(--font-system);font-size:clamp(11px,.8vw,14px);font-weight:400;color:var(--color-muted);letter-spacing:.2em;text-transform:uppercase}
+
+/* ── M02: Hero (ACT II) ── */
+.vp-hero{align-items:center}
+.vp-hero .inner{max-width:var(--content-max-width);width:100%}
+.vp-hero .hero-anchor{font-family:var(--font-primary);font-size:clamp(32px,4vw,52px);font-weight:700;color:var(--color-content);line-height:1.05;letter-spacing:-.02em;margin-bottom:var(--space-lg);max-width:65ch;text-wrap:balance}
+.vp-hero .hero-support{font-family:var(--font-primary);font-size:clamp(16px,1.2vw,20px);font-weight:400;color:var(--color-muted);line-height:1.45;max-width:65ch}
+.vp-hero .inner{max-width:min(92vw,800px);margin-right:auto;padding-right:var(--space-epic)}
+
+/* ── M03: Capabilities (ACT III) ── */
+.vp-capabilities{align-items:center}
+.vp-capabilities .inner{max-width:var(--content-max-width);width:100%}
+.vp-capabilities .section-anchor{font-family:var(--font-primary);font-size:clamp(28px,2.8vw,36px);font-weight:600;color:var(--color-content);line-height:1.05;letter-spacing:-.01em;margin-bottom:var(--space-xl)}
+.cap-grid{display:flex;flex-direction:column;gap:var(--space-xl);max-width:min(92vw,1000px)}
+.cap-item{padding:var(--space-lg) 0;border-top:var(--border-thin) solid var(--color-divider);cursor:pointer;transition:opacity var(--duration-fast);position:relative}
+.cap-item:hover{opacity:.6}
+.cap-item::before{content:'';position:absolute;left:calc(-1 * var(--space-lg));top:0;bottom:0;width:var(--border-thin);background:transparent;transition:background var(--duration-fast)}
+.cap-item:hover::before{background:var(--color-divider)}
+.cap-label{font-family:var(--font-system);font-size:11px;font-weight:500;color:var(--color-muted);letter-spacing:.1em;text-transform:uppercase;margin-bottom:var(--space-xs)}
+.cap-desc{font-family:var(--font-primary);font-size:15px;font-weight:400;color:var(--color-content);line-height:1.7;max-width:60ch}
+
+/* ── M04: Perspective (ACT IV) ── */
+.vp-perspective{align-items:center}
+.vp-perspective .inner{max-width:min(92vw,800px);margin:0 auto;text-align:center}
+.vp-perspective .persp-statement{font-family:var(--font-primary);font-size:clamp(22px,2.2vw,36px);font-weight:600;color:var(--color-content);line-height:1.15;letter-spacing:-.015em;margin-bottom:var(--space-lg);max-width:65ch;text-wrap:balance}
+.vp-perspective .persp-support{font-family:var(--font-primary);font-size:16px;font-weight:400;color:var(--color-muted);line-height:1.45;max-width:65ch}
+
+/* ── M05: Evidence (ACT V) ── */
+.vp-evidence{align-items:center}
+.vp-evidence .inner{max-width:var(--content-max-width);width:100%}
+.evidence-heading{font-family:var(--font-primary);font-size:clamp(28px,2.8vw,36px);font-weight:600;color:var(--color-content);line-height:1.05;letter-spacing:-.01em;margin-bottom:var(--space-lg)}
+.ew-filters{display:flex;gap:var(--space-lg);margin-bottom:var(--space-xl);flex-wrap:wrap}
+.ew-filter{font-family:var(--font-system);font-size:11px;font-weight:400;color:var(--color-muted);cursor:pointer;transition:color var(--duration-fast);background:none;border:none;padding:0;letter-spacing:.05em;text-transform:uppercase}
+.ew-filter:hover{color:var(--color-content)}
+.ew-filter.active{color:var(--color-content);font-weight:500}
+.ew-grid{display:flex;flex-wrap:wrap;gap:var(--space-md);margin-bottom:var(--space-xl)}
+.ew-item{font-family:var(--font-primary);font-size:16px;font-weight:400;color:var(--color-content);cursor:pointer;transition:opacity var(--duration-fast);padding:var(--space-sm) 0;position:relative;letter-spacing:-.01em}
+.ew-item:hover{opacity:.6}
+.ew-item .ew-hint{position:absolute;bottom:calc(100% + 4px);left:0;font-family:var(--font-system);font-size:10px;color:var(--color-muted);background:none;padding:0;white-space:nowrap;opacity:0;pointer-events:none;transition:opacity var(--duration-fast);font-weight:400}
+.ew-item:hover .ew-hint{opacity:1}
+.ew-metrics{display:flex;gap:var(--space-huge)}
+.ew-metrics .metric-item{display:flex;flex-direction:column;gap:var(--space-xs)}
+.ew-metrics .metric-val{font-family:var(--font-system);font-size:clamp(28px,4vw,48px);font-weight:500;color:var(--color-content);line-height:1;letter-spacing:-.03em}
+.ew-metrics .metric-lbl{font-family:var(--font-system);font-size:10px;color:var(--color-muted);text-transform:uppercase;letter-spacing:.1em;font-weight:400}
+
+/* ── M06: Team (ACT VI) ── */
+.vp-team{align-items:center}
+.vp-team .inner{max-width:min(92vw,800px);margin-right:auto}
+.team-heading{font-family:var(--font-primary);font-size:clamp(28px,2.8vw,36px);font-weight:600;color:var(--color-content);line-height:1.05;letter-spacing:-.01em;margin-bottom:var(--space-lg)}
+.team-desc{font-family:var(--font-primary);font-size:16px;font-weight:400;color:var(--color-muted);line-height:1.45;max-width:65ch}
+
+/* ── M07: Process (ACT VII) ── */
+.vp-process{align-items:center}
+.vp-process .inner{max-width:min(92vw,700px);margin:0 auto}
+.process-heading{font-family:var(--font-primary);font-size:clamp(28px,2.8vw,36px);font-weight:600;color:var(--color-content);line-height:1.05;letter-spacing:-.01em;margin-bottom:var(--space-xl)}
+.rtimeline{position:relative;padding-left:var(--space-xl)}
+.rtimeline::before{content:'';position:absolute;left:0;top:var(--space-sm);bottom:var(--space-sm);width:var(--border-thin);background:var(--color-divider)}
+.rt-event{position:relative;padding:var(--space-md) 0 var(--space-md) var(--space-xl);cursor:pointer;transition:opacity var(--duration-normal) var(--ease-out)}
+.rt-event:hover{opacity:.6}
+.rt-event::before{content:'';position:absolute;left:calc(-1 * var(--space-xl) - 4px);top:clamp(22px,1.8vw,30px);width:9px;height:9px;border-radius:50%;background:var(--color-divider);transition:background var(--duration-slow) var(--ease-out),transform var(--duration-slow) var(--ease-out),box-shadow var(--duration-slow);border:2px solid var(--color-surface)}
+.rt-event:hover::before,.rt-event.expanded::before{background:var(--color-content);transform:scale(1.3)}
+.rt-event.expanded::before{box-shadow:0 0 0 6px rgba(26,28,30,.1)}
+.rt-source{font-family:var(--font-system);font-size:9px;font-weight:500;color:var(--color-muted);letter-spacing:.1em;text-transform:uppercase;margin-bottom:var(--space-xs)}
+.rt-title{font-family:var(--font-primary);font-size:clamp(15px,.9vw,19px);font-weight:500;color:var(--color-content);line-height:1.35;margin-bottom:var(--space-xs);letter-spacing:-.01em}
+.rt-context{font-family:var(--font-system);font-size:10px;color:var(--color-muted);font-weight:400}
+.rt-detail{max-height:0;overflow:hidden;transition:max-height var(--duration-slow) var(--ease-out),opacity var(--duration-normal);opacity:0}
+.rt-event.expanded .rt-detail{max-height:220px;opacity:1}
+.rt-detail-inner{padding-top:var(--space-md);font-family:var(--font-primary);font-size:clamp(13px,.75vw,15px);color:var(--color-muted);line-height:1.55;border-top:var(--border-thin) solid var(--color-divider);margin-top:var(--space-sm)}
+
+/* ── M08: Industries (ACT VII) ── */
+.vp-industries{align-items:center}
+.vp-industries .inner{max-width:var(--content-max-width);width:100%}
+.industries-heading{font-family:var(--font-primary);font-size:clamp(28px,2.8vw,36px);font-weight:600;color:var(--color-content);line-height:1.05;letter-spacing:-.01em;margin-bottom:var(--space-lg)}
+.ind-grid{display:flex;flex-wrap:wrap;gap:var(--space-lg)}
+.ind-item{font-family:var(--font-system);font-size:12px;font-weight:400;color:var(--color-muted);letter-spacing:.05em;text-transform:uppercase;padding:var(--space-sm) var(--space-md);border:var(--border-thin) solid var(--color-divider);border-radius:var(--border-radius-none)}
+
+/* ── M09: Founder Note (ACT VI) ── */
+.vp-founder{align-items:center}
+.vp-founder .inner{max-width:min(92vw,700px);margin:0 auto;text-align:center}
+.founder-text{font-family:var(--font-primary);font-size:clamp(18px,1.4vw,24px);font-weight:400;color:var(--color-content);line-height:1.45;max-width:65ch;text-wrap:balance}
+.founder-name{font-family:var(--font-system);font-size:11px;font-weight:400;color:var(--color-muted);letter-spacing:.1em;text-transform:uppercase;margin-top:var(--space-lg)}
+
+/* ── M10: Conversation (ACT VII) ── */
+.vp-conversation{align-items:center;justify-content:center;text-align:center}
+.vp-conversation .inner{max-width:32em;margin:0 auto}
+.conv-heading{font-family:var(--font-primary);font-size:clamp(24px,2.5vw,36px);font-weight:600;color:var(--color-content);line-height:1.05;letter-spacing:-.015em;margin-bottom:var(--space-sm)}
+.conv-subhead{font-family:var(--font-primary);font-size:16px;font-weight:400;color:var(--color-muted);margin-bottom:var(--space-xl)}
+.input-wrap{max-width:28em;margin:0 auto}
+.input-wrap input{width:100%;font-family:var(--font-primary);font-size:clamp(15px,1vw,19px);font-weight:400;height:56px;padding:0;border:none;border-bottom:var(--border-thin) solid var(--color-divider);border-radius:var(--border-radius-none);outline:none;transition:border-color var(--duration-normal) var(--ease-out);background:transparent;color:var(--color-content)}
+.input-wrap input:focus{border-bottom-color:var(--color-content)}
+.input-wrap input::placeholder{color:var(--color-divider);transition:color var(--duration-normal)}
+.input-wrap input:focus::placeholder{color:var(--color-muted)}
+.conv-response{font-family:var(--font-primary);font-size:clamp(11px,.6vw,13px);color:var(--color-muted);text-align:center;margin-top:var(--space-md)}
+
+/* ── Buttons ── */
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;padding:var(--space-sm) var(--space-lg);font-family:var(--font-primary);font-size:16px;font-weight:500;cursor:pointer;border:var(--border-thin) solid var(--color-content);background:transparent;color:var(--color-content);letter-spacing:0;transition:all var(--duration-normal) var(--ease-out);border-radius:var(--border-radius-none);will-change:transform}
+.btn:hover{background:var(--color-content);color:var(--color-surface);transform:translateY(-2px)}
+.btn:active{transform:scale(var(--interact-scale))}
+.btn-ot{font-family:var(--font-primary);font-size:13px;font-weight:400;color:var(--color-muted);background:none;border:none;cursor:pointer;padding:var(--space-sm) var(--space-xs);transition:color var(--duration-fast);text-decoration:underline;text-underline-offset:4px}
+.btn-ot:hover{color:var(--color-content)}
+
+/* ── Footer (z-index: var(--z-footer)) ── */
+footer{padding:var(--space-huge) var(--poster-padding-x) var(--space-xl);border-top:var(--border-thin) solid var(--color-divider);position:relative;z-index:var(--z-footer);background:var(--color-surface)}
+footer p,footer a{font-family:var(--font-primary);font-size:14px;color:var(--color-muted);line-height:1.8;transition:color var(--duration-normal) var(--ease-out);font-weight:400}
+footer a:hover{color:var(--color-content)}
+footer .fg{display:grid;grid-template-columns:2fr 1fr 1fr 1fr;gap:var(--space-huge)}
+@media(max-width:768px){footer .fg{grid-template-columns:1fr 1fr;gap:var(--space-lg)}}
+footer h4{font-family:var(--font-system);font-size:9px;font-weight:500;color:var(--color-muted);margin-bottom:var(--space-sm);letter-spacing:.12em;text-transform:uppercase}
+footer .fn{font-size:10px;color:var(--color-muted);margin-top:var(--space-xl);padding-top:var(--space-md);border-top:var(--border-thin) solid var(--color-divider);display:flex;gap:var(--space-lg);flex-wrap:wrap;font-weight:400;font-family:var(--font-system)}
+
+/* ── Preloader ── */
+#preloader{position:fixed;top:0;left:0;width:100vw;height:100vh;background:var(--color-surface);z-index:999999;display:flex;flex-direction:column;align-items:center;justify-content:center;opacity:1;transition:opacity var(--duration-slow) var(--ease-out);pointer-events:all}
+#preloader.hidden{opacity:0;pointer-events:none}
+#preloader-brand{font-family:var(--font-primary);font-size:clamp(36px,6vw,72px);font-weight:700;color:var(--color-content);letter-spacing:-.02em;opacity:0;transform:translateY(10px);transition:opacity var(--duration-slow) var(--ease-out),transform var(--duration-slow) var(--ease-out);text-transform:uppercase}
+#preloader-brand.visible{opacity:1;transform:translateY(0)}
+#preloader-desc{font-family:var(--font-system);font-size:clamp(10px,.7vw,13px);color:var(--color-muted);letter-spacing:.2em;text-transform:uppercase;opacity:0;transform:translateY(10px);transition:opacity var(--duration-slow) var(--ease-out),transform var(--duration-slow) var(--ease-out);margin-top:var(--space-sm)}
+#preloader-desc.visible{opacity:1;transform:translateY(0)}
+#preloader-phrase{font-family:var(--font-primary);font-size:clamp(14px,1.2vw,18px);font-weight:400;color:var(--color-muted);opacity:0;transition:opacity var(--duration-normal) var(--ease-out);margin-top:var(--space-xl);position:absolute;bottom:15vh}
+#preloader-phrase.visible{opacity:1}
+</style>
+</head>
+<body>
+
+<div id="preloader">
+  <div id="preloader-brand">UNIVENS</div>
+  <div id="preloader-desc">Accountable Execution Partner</div>
+  <div id="preloader-phrase"></div>
+</div>
+
+<div id="cursor"><div class="dot" id="cursor-dot"></div><div class="ring" id="cursor-ring"></div><div class="lbl" id="cursor-lbl"></div></div>
+<div id="noise" aria-hidden="true"></div>
+<div id="noise-bg" aria-hidden="true"></div>
+
+<div id="host"><div class="host-avatar"><div class="host-dot" id="host-dot"></div><div class="host-text" id="host-text"></div></div></div>
+
+<nav>
+  <span class="brand">UNIVENS</span>
+  <div class="nav-links">
+    <a href="#" data-section="2">Capabilities</a>
+    <a href="#" data-section="6">Method</a>
+    <a href="#" data-section="4">Work</a>
+    <a href="#" data-section="8">Journal</a>
+    <a href="#" data-section="5">About</a>
+  </div>
+  <button class="nav-cta" id="nav-cta">Start</button>
+  <button class="ham" id="ham-toggle" aria-label="Menu" aria-expanded="false">
+    <span class="ham-line"></span>
+    <span class="ham-line"></span>
+    <span class="ham-line"></span>
+  </button>
+</nav>
+
+<div class="menu-overlay" id="menu-overlay">
+  <div class="menu-inner">
+    <div class="menu-items">
+      <a class="menu-item" data-section="0">Greeting</a>
+      <a class="menu-item" data-section="1">Hero</a>
+      <a class="menu-item" data-section="2">Capabilities</a>
+      <a class="menu-item" data-section="3">Perspective</a>
+      <a class="menu-item" data-section="4">Evidence</a>
+      <a class="menu-item" data-section="5">Team</a>
+      <a class="menu-item" data-section="6">Process</a>
+      <a class="menu-item" data-section="7">Industries</a>
+      <a class="menu-item" data-section="8">Founder</a>
+      <a class="menu-item" data-section="9">Conversation</a>
+    </div>
+    <button class="btn menu-cta" style="margin-top:var(--space-lg)">Start a conversation →</button>
+  </div>
+</div>
+
+<div class="prg"><div class="prg-mrks" id="prg-mrks"></div><div class="prg-dot" id="prg-dot"></div><div class="prg-lbl" id="prg-lbl">01</div></div>
+<div id="ctx-memory"></div>
+
+<div class="stage">
+
+<!-- M01: Greeting (ACT I: Arrival) -->
+<div class="section-block vp-greeting" role="region" aria-label="Greeting">
+<div class="inner">
+  <div class="phase-a"><div class="brand-wordmark">UNIVENS</div></div>
+  <div class="phase-b"><div class="descriptor">Accountable Execution Partner</div></div>
+</div>
+</div>
+
+<!-- M02: Hero (ACT II: Recognition) -->
+<div class="section-block vp-hero" role="region" aria-label="Hero">
+<div class="inner">
+  <div class="phase-a">
+    <h1 class="hero-anchor">High-end execution for growing businesses.</h1>
+  </div>
+  <div class="phase-b">
+    <p class="hero-support">We deliver the digital infrastructure and marketing precision required for high-stakes scale. Focused on Website Development and Digital Marketing.</p>
+  </div>
+</div>
+</div>
+
+<!-- M03: Capabilities (ACT III: Capability) -->
+<div class="section-block vp-capabilities" role="region" aria-label="Capabilities">
+<div class="inner">
+  <div class="phase-a">
+    <h2 class="section-anchor">Infrastructure for high-stakes scale.</h2>
+  </div>
+  <div class="cap-grid phase-b" id="cap-grid">
+    <div class="cap-item" data-cap="0">
+      <div class="cap-label">Digital Infrastructure</div>
+      <div class="cap-desc">High-performance website development engineered for conversion and speed. Not a template, but a custom-built asset designed to scale with your operation.</div>
+    </div>
+    <div class="cap-item" data-cap="1">
+      <div class="cap-label">Precision Acquisition</div>
+      <div class="cap-desc">Digital marketing and SEO focused on high-intent lead generation. We optimize for the quality of the conversation, not the quantity of the click.</div>
+    </div>
+    <div class="cap-item" data-cap="2">
+      <div class="cap-label">Growth System</div>
+      <div class="cap-desc">Strategic consulting that aligns your digital assets with your business objectives. We ensure your execution serves your actual goal.</div>
+    </div>
+  </div>
+</div>
+</div>
+
+<!-- M04: Perspective (ACT IV: Perspective) -->
+<div class="section-block vp-perspective" role="region" aria-label="Perspective">
+<div class="inner">
+  <div class="phase-a">
+    <p class="persp-statement">You're not hiring a service provider. You're hiring a systemic approach to growth — one where strategy and execution are never separated.</p>
+  </div>
+  <div class="phase-b">
+    <p class="persp-support">The businesses that scale fastest are not the ones with the best ideas. They are the ones that execute with precision, accountability, and a clear line from decision to outcome.</p>
+  </div>
+</div>
+</div>
+
+<!-- M05: Evidence (ACT V: Evidence) -->
+<div class="section-block vp-evidence" role="region" aria-label="Evidence">
+<div class="inner">
+  <div class="phase-a">
+    <h2 class="evidence-heading">Trust is built on outcomes.</h2>
+  </div>
+  <div class="phase-b">
+    <div class="ew-filters" id="ew-filters"></div>
+    <div class="ew-grid" id="ew-grid"></div>
+    <div class="ew-metrics" id="ew-metrics"></div>
+  </div>
+</div>
+</div>
+
+<!-- M06: Team (ACT VI: People) -->
+<div class="section-block vp-team" role="region" aria-label="Team">
+<div class="inner">
+  <div class="phase-a">
+    <h2 class="team-heading">The people behind the execution.</h2>
+  </div>
+  <div class="phase-b">
+    <p class="team-desc">We are operators, builders, and strategists who have spent years delivering digital infrastructure and marketing systems for businesses navigating high-stakes growth. Every engagement is led by a partner who stays with the work from first conversation to measurable result.</p>
+  </div>
+</div>
+</div>
+
+<!-- M07: Process (ACT VII: Partnership) -->
+<div class="section-block vp-process" role="region" aria-label="Process">
+<div class="inner">
+  <div class="phase-a">
+    <h2 class="process-heading">From conversation to delivery.</h2>
+  </div>
+  <div class="rtimeline phase-b" id="rtimeline">
+    <div class="rt-events" id="rt-events"></div>
+  </div>
+</div>
+</div>
+
+<!-- M08: Industries (ACT VII: Partnership) -->
+<div class="section-block vp-industries" role="region" aria-label="Industries">
+<div class="inner">
+  <div class="phase-a">
+    <h2 class="industries-heading">Across industries.</h2>
+  </div>
+  <div class="ind-grid phase-b" id="ind-grid">
+    <div class="ind-item">Technology</div>
+    <div class="ind-item">Media</div>
+    <div class="ind-item">Health</div>
+    <div class="ind-item">Finance</div>
+    <div class="ind-item">Logistics</div>
+    <div class="ind-item">Creative</div>
+  </div>
+</div>
+</div>
+
+<!-- M09: Founder Note (ACT VI: People) -->
+<div class="section-block vp-founder" role="region" aria-label="Founder">
+<div class="inner">
+  <div class="phase-a">
+    <p class="founder-text">"We built Univens because we kept seeing the same problem: businesses with real potential, held back by fragmented execution. The answer is not more consultants. It's one accountable partner."</p>
+  </div>
+  <div class="phase-b">
+    <div class="founder-name">— Founder, Univens</div>
+  </div>
+</div>
+</div>
+
+<!-- M10: Conversation (ACT VII: Partnership) -->
+<div class="section-block vp-conversation" role="region" aria-label="Conversation">
+<div class="inner">
+  <div class="phase-a">
+    <h2 class="conv-heading">Let's begin with your objective.</h2>
+    <p class="conv-subhead">Tell us about your business.</p>
+  </div>
+  <div class="input-wrap phase-b">
+    <input type="text" id="main-input" placeholder="We're expanding." autocomplete="off">
+  </div>
+  <div class="phase-b" style="margin-top:var(--space-lg);display:flex;gap:var(--space-md);justify-content:center;flex-wrap:wrap">
+    <button class="btn">Start a conversation →</button>
+  </div>
+  <p class="conv-response phase-b">Response within 24 hours.</p>
+</div>
+</div>
+
+</div>
+
+<div id="spacer" style="height:1200vh"></div>
+
+<footer id="contact">
+<div class="fg">
+  <div><p style="font-size:12px;line-height:1.5">Growing businesses don't fail because of a lack of ideas. They struggle because execution becomes fragmented. Univens brings strategy and execution together under one accountable partner.</p></div>
+  <div><h4>Contact</h4><p>hello@univens.com</p><p>+1 (555) 000-0000</p></div>
+  <div><h4>Social</h4><a href="#">LinkedIn</a><br><a href="#">Twitter / X</a></div>
+  <div><h4>Legal</h4><a href="#">Privacy Policy</a><br><a href="#">Terms</a></div>
+</div>
+<div class="fn"><span>© 2026 Univens</span><span>/</span><span>Accountable Execution Partner</span></div>
+</footer>
+
+<script>
+console.log('SCROLL: script start');
+/* ── Preloader ── */
+(function(){
+  const p=document.getElementById('preloader'),b=document.getElementById('preloader-brand'),d=document.getElementById('preloader-desc'),ph=document.getElementById('preloader-phrase');
+  if(!p||p.dataset.init==='1')return;
+  p.dataset.init='1';
+  function hide(){p.classList.add('hidden');setTimeout(()=>{p.style.display='none'},800)}
+  document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='hidden'){p.classList.add('hidden');p.style.display='none'}});
+  window.addEventListener('pagehide',()=>{p.classList.add('hidden');p.style.display='none'});
+  setTimeout(()=>{b.classList.add('visible')},200);
+  setTimeout(()=>{d.classList.add('visible')},800);
+  const phrases=['Precision. Accountability. Arrival.','High-end execution for growing businesses.','Infrastructure for high-stakes scale.','Trust is built on outcomes.','Let\'s begin.'];
+  setTimeout(()=>{
+    ph.classList.add('visible');let idx=0;
+    ph.textContent=phrases[0];
+    const t=setInterval(()=>{idx++;if(idx>=phrases.length){clearInterval(t);setTimeout(hide,600);return}ph.textContent=phrases[idx]},900)
+  },1600);
+})();
+
+/* ── Scroll Engine ── */
+let H={el:document.getElementById('host'),tx:document.getElementById('host-text'),dt:document.getElementById('host-dot'),state:'ARRIVED',entry:Date.now(),section:-1,lastAct:Date.now(),seen:new Set(),rvs:new Map(),hoverEl:null,clickEl:null,msgTimer:null,tickTimer:null,unhoverTimer:null,D:{arrive:600,welcome:5000,hover:4000,explore:3500,reflect:4000,deep:5000,idle:8000},p:{sectionEntry:Date.now(),sectionInts:0,allInts:0,deepShown:new Set(),ints:{caps:[],stages:[],projects:[],topics:[],events:[]}}};
+const sections=document.querySelectorAll('.section-block');
+const TOTAL=sections.length;
+const spacer=document.getElementById('spacer');
+const mrks=document.getElementById('prg-mrks');
+for(let i=0;i<TOTAL;i++){const m=document.createElement('div');m.className='prg-mrk';m.style.top=(i/(TOTAL-1))*100+'%';mrks.appendChild(m)}
+const vpProgress=new Array(TOTAL).fill(0);
+let scrollProgress=0,sv=0,lsY=0,lsT=Date.now();
+function smoothFade(t){return t*t*(3-2*t)}
+function updateSlides(){
+  const maxScroll=spacer.offsetHeight-window.innerHeight;
+  const progress=Math.min(1,window.scrollY/maxScroll);
+  scrollProgress=progress;
+  console.log('US: scrollY='+window.scrollY+' maxScroll='+maxScroll+' progress='+progress.toFixed(4));
+  const rawIndex=progress*(TOTAL-1);
+  const prgDot=document.getElementById('prg-dot');
+  sections.forEach((sec,i)=>{
+    const diff=rawIndex-i;
+    let o;
+    if(diff<-.18)o=0;
+    else if(diff<0)o=smoothFade((diff+.18)/.18);
+    else if(diff<.82)o=1;
+    else if(diff<.95)o=1-smoothFade((diff-.82)/.13);
+    else o=0;
+    sec.style.opacity=o;
+    sec.style.pointerEvents=o>.5?'auto':'none';
+    sec.classList.toggle('active',o>.5);
+    const lp=Math.max(0,Math.min(1,(diff+.18)/1.0));
+    vpProgress[i]=lp;
+    const isVisible=o>.01;
+    sec.querySelectorAll('.phase-a').forEach(el=>el.classList.toggle('reveal',isVisible&&lp>.02));
+    sec.querySelectorAll('.phase-b').forEach(el=>el.classList.toggle('reveal',isVisible&&lp>.1));
+  });
+  const ctxMem=document.getElementById('ctx-memory');
+  if(ctxMem){
+    const mems=['Precision. Accountability. Arrival.','High-end execution.','Infrastructure for scale.','Systemic accountability.','Outcomes, not promises.','The people behind it.','From conversation to delivery.','Across industries.','A note from the founder.','Your next step.'];
+    const ctxI=Math.max(0,Math.min(mems.length-1,Math.round(rawIndex)-1));
+    const curSecIdx=Math.round(rawIndex);
+    if(curSecIdx>0&&ctxI>=0&&ctxI<mems.length){ctxMem.textContent=mems[ctxI];ctxMem.classList.add('visible')}
+    else{ctxMem.classList.remove('visible')}
+  }
+  prgDot.style.top=(progress*100)+'%';
+  document.querySelector('nav').classList.toggle('scrolled',progress>.05);
+  const si=Math.round(rawIndex);
+  prgDot.classList.toggle('pulse',Math.abs(rawIndex-si)<.05);
+  document.getElementById('prg-lbl').textContent=String(si+1).padStart(2,'0');
+  document.querySelectorAll('.prg-mrk').forEach((m,i)=>{m.classList.toggle('active',i===si)});
+  if(typeof onSectionChange==='function'){const nsi=Math.round(rawIndex);if(nsi!==(window._lastSec||-1)){window._lastSec=nsi;onSectionChange(nsi)}}
+}
+let snapLock=false;
+const prefersReducedMotion=window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+function snapTo(i){
+  if(snapLock){console.log('SNAP: blocked (locked)');return}
+  if(!spacer||spacer.offsetHeight<=0){console.log('SNAP: spacer invalid h='+(spacer?spacer.offsetHeight:'null'));return}
+  snapLock=true;
+  console.log('SNAP: target='+i+' snapLock='+snapLock);
+  try{
+    const mxS=spacer.offsetHeight-window.innerHeight;
+    if(mxS<=0){console.log('SNAP: mxS='+mxS+' invalid');snapLock=false;return}
+    const tY=(i/(TOTAL-1))*mxS,sY=window.scrollY;
+    if(prefersReducedMotion){window.scrollTo(0,tY);updateSlides();snapLock=false;console.log('SNAP: reduced-motion done');return}
+    const dur=800,st=performance.now();
+    function anim(now){
+      try{
+        const t=Math.min(1,(now-st)/dur);
+        const e=t<.5?4*t*t*t:1-Math.pow(-2*t+2,3)/2;
+        window.scrollTo(0,sY+(tY-sY)*e);
+        updateSlides();
+        if(t<1)requestAnimationFrame(anim);else{snapLock=false;updateSlides();console.log('SNAP: complete target='+i)}
+      }catch(animErr){console.log('SNAP: anim error',animErr);snapLock=false}
+    }
+    requestAnimationFrame(anim)
+  }catch(e){console.log('SNAP: setup error',e);snapLock=false}
+}
+function curSec(){return Math.round(scrollProgress*(TOTAL-1))}
+function clampSec(i){return Math.max(0,Math.min(TOTAL-1,i))}
+addEventListener('wheel',e=>{
+  console.log('WHEEL: snapLock='+snapLock+' deltaY='+e.deltaY+' curSec='+curSec());
+  if(snapLock){e.preventDefault();return}
+  const d=e.deltaY>0?1:-1,n=clampSec(curSec()+d);
+  if(n===curSec())return;
+  e.preventDefault();console.log('WHEEL: snapTo('+n+')');snapTo(n)
+},{passive:false});
+addEventListener('keydown',e=>{
+  if(snapLock)return;
+  const inp=e.target.tagName==='INPUT'||e.target.tagName==='TEXTAREA';
+  let d=0;
+  if((e.key==='ArrowDown'||e.key==='PageDown')&&!inp)d=1;
+  else if((e.key==='ArrowUp'||e.key==='PageUp')&&!inp)d=-1;
+  else if(e.key===' '&&!inp){e.preventDefault();d=1}
+  if(!d)return;
+  const n=clampSec(curSec()+d);
+  if(n===curSec())return;
+  e.preventDefault();snapTo(n)
+});
+let pu=false;
+function schedU(){if(!pu){pu=true;requestAnimationFrame(()=>{pu=false;try{updateSlides()}catch(e){console.log('SCHEDU error',e);pu=false}})}}
+addEventListener('scroll',schedU);
+console.log('SCROLL: init updateSlides scrollY='+window.scrollY);
+updateSlides();
+console.log('SCROLL: TOTAL='+TOTAL+' sections='+sections.length+' spacer.h='+spacer.offsetHeight+' innerH='+window.innerHeight);
+addEventListener('resize',function(){try{updateSlides()}catch(e){console.log('RESIZE error',e)}});
+
+/* ── Smart Cursor ── */
+const dot=document.getElementById('cursor-dot'),ring=document.getElementById('cursor-ring'),lbl=document.getElementById('cursor-lbl');
+let mx=0,my=0,cx=0,cy=0,vx=0,vy=0,lm=Date.now(),hoverEl=null,particles=[],pPool=[],lastSec=-1,idleHintI=-1,idleHintT=0;
+const SK=0.12,SD=0.70;
+let targets=[];
+function cacheTargets(){
+  targets=[];
+  document.querySelectorAll('a,.btn,.btn-ot,.nav-cta,button,.cap-item,.ew-item,.ew-filter,.rt-event,.menu-item,.ind-item').forEach(el=>{
+    const r=el.getBoundingClientRect();
+    if(r.width>0&&r.height>0)targets.push({el,cx:r.left+r.width/2,cy:r.top+r.height/2})
+  })
+}
+cacheTargets();
+addEventListener('scroll',cacheTargets);
+addEventListener('resize',cacheTargets);
+addEventListener('mousemove',e=>{mx=e.clientX;my=e.clientY;lm=Date.now()});
+addEventListener('scroll',()=>{const n=Date.now();sv=Math.abs(window.scrollY-lsY)/Math.max(1,n-lsT);lsY=window.scrollY;lsT=n});
+const SECTION_INTERACTABLES=[2,5,12,7,8,7,5,2,6,3];
+function getCurrentSec(){return typeof scrollProgress!=='undefined'?Math.round(scrollProgress*(TOTAL-1)):0}
+function getLabel(el){
+  if(!el)return'';
+  const t=el.textContent.trim();
+  if(el.classList.contains('btn')||el.classList.contains('nav-cta'))return'Start';
+  if(el.classList.contains('cap-item'))return'Explore capability';
+  if(el.classList.contains('ew-item'))return'View objective';
+  if(el.classList.contains('ew-filter'))return'Filter: '+t;
+  if(el.classList.contains('rt-event'))return'Expand';
+  if(el.classList.contains('menu-item'))return t;
+  return t.length>24?t.substring(0,24)+'…':t
+}
+function spawnParticle(){
+  let p;
+  if(pPool.length){p=pPool.pop()}
+  else{p=document.createElement('div');p.style.cssText='position:absolute;left:0;top:0;width:2px;height:2px;border-radius:50%;background:#fff;pointer-events:none;mix-blend-mode:difference';document.getElementById('cursor').appendChild(p)}
+  p.style.opacity='.35';p.style.transform=`translate(${cx}px,${cy}px) translate(-50%,-50%)`;
+  particles.push({el:p,born:Date.now()})
+}
+function updateParticles(now){
+  for(let i=particles.length-1;i>=0;i--){
+    const pt=particles[i];const age=(now-pt.born)/1000;
+    if(age>.4){pt.el.style.opacity='0';pPool.push(pt.el);particles.splice(i,1);continue}
+    pt.el.style.opacity=String(.35*(1-age*2.5))
+  }
+}
+const IDLE_HINTS=["Explore the narrative →","High-end execution for scale.","Hover a capability →","Systemic accountability.","Filter by industry →","The people behind it.","Expand an event →","Browse industries →","Read the founder note →","Type your objective"];
+function cur(){
+  const now=Date.now(),si=getCurrentSec();
+  if(si!==lastSec){lastSec=si;idleHintI=-1}
+  let pullX=0,pullY=0;
+  if(!hoverEl){
+    for(const t of targets){
+      const dx=mx-t.cx,dy=my-t.cy,dist=Math.sqrt(dx*dx+dy*dy);
+      if(dist<45&&dist>.5){const s=(1-dist/45)*7;pullX-=(dx/dist)*s;pullY-=(dy/dist)*s}
+    }
+  }
+  const tx=mx+pullX,ty=my+pullY;
+  const ax=(tx-cx)*SK-vx*SD,ay=(ty-cy)*SK-vy*SD;
+  vx+=ax;vy+=ay;cx+=vx;cy+=vy;
+  const input=document.getElementById('main-input');
+  const inputFocused=input&&document.activeElement===input;
+  const isHover=hoverEl&&(hoverEl.tagName==='A'||hoverEl.classList.contains('btn')||hoverEl.classList.contains('nav-cta')||hoverEl.classList.contains('cap-item')||hoverEl.classList.contains('ew-item')||hoverEl.classList.contains('ew-filter')||hoverEl.classList.contains('rt-event')||hoverEl.classList.contains('menu-item'));
+  const state=inputFocused?'input':isHover?'interactive':'';
+  ring.className='ring'+(state?' '+state:'');
+  const idle=now-lm>15000;
+  let ds=1;
+  if(idle&&!hoverEl&&!inputFocused){const b=Math.sin(now*.004);if(b>.85)ds=1-(b-.85)*7}
+  dot.style.transform=`translate(${mx}px,${my}px) translate(-50%,-50%) scale(${ds})`;
+  ring.style.transform=`translate(${cx}px,${cy}px) translate(-50%,-50%)`;
+  if(hoverEl&&!inputFocused){
+    const label=getLabel(hoverEl);
+    if(label){lbl.textContent=label;lbl.style.opacity='1';lbl.style.left=(mx+16)+'px';lbl.style.top=(my-24)+'px';idleHintI=-1}
+  }else{
+    const secIdle=now-lm>6000;
+    if(secIdle&&!inputFocused&&si<TOTAL-1){
+      if(idleHintI<0||now>idleHintT){
+        const hint=IDLE_HINTS[si]||'';
+        if(hint){lbl.textContent=hint;lbl.style.opacity='1';lbl.style.left='50%';lbl.style.top='auto';lbl.style.bottom='10vh';lbl.style.transform='translateX(-50%)';idleHintI=si;idleHintT=now+5000}
+      }
+      if(now>idleHintT){lbl.style.opacity='0'}
+    }else{lbl.style.opacity='0';if(lbl.style.bottom)lbl.style.bottom='auto';lbl.style.transform='translateY(-50%)'}
+  }
+  if(Math.abs(vx)>.3||Math.abs(vy)>.3)spawnParticle();
+  updateParticles(now);
+  requestAnimationFrame(cur)
+}
+cur();
+
+/* ── Host FSM ── */
+const MSGS=[
+  {w:'Precision. Accountability. Arrival.',g:'Explore the narrative to understand how we work.',r:'Welcome back. The experience continues.',deep:'Every section reveals a different dimension of the same system.',ctx(){return null},ack(){return null}},
+  {w:'High-end execution for growing businesses.',g:'We focus on Website Development and Digital Marketing.',r:'Recognition. You know what you need.',deep:'The services you need are the ones we deliver.',ctx(){return null},ack(){return null}},
+  {w:'Infrastructure for high-stakes scale.',g:'Hover each capability to see how it connects.',r:'Capabilities are connected. Hover to explore.',deep:'Digital Infrastructure, Precision Acquisition, Growth System — these work together.',ctx(el){const i=parseInt(el?.dataset?.cap);return i>=0?['Digital Infrastructure — custom assets for conversion.','Precision Acquisition — high-intent lead generation.','Growth System — strategic alignment.'][i]:null},ack(el){const i=parseInt(el?.dataset?.cap);return i>=0?['Digital Infrastructure — engineered for scale.','Precision Acquisition — quality over quantity.','Growth System — execution serves the goal.'][i]:null}},
+  {w:'You\'re hiring a systemic approach to growth.',g:'Strategy and execution are never separated here.',r:'Perspective shifts are where real decisions begin.',deep:'The separation of strategy and execution is the root of fragmented growth.',ctx(){return null},ack(){return null}},
+  {w:'Trust is built on outcomes.',g:'Filter by industry to see relevant evidence.',r:'Evidence across industries. Filter to explore.',deep:'Every outcome is measurable. Every claim is backed by data.',ctx(){return null},ack(){return null}},
+  {w:'The people behind the execution.',g:'Every engagement is led by a partner.',r:'People first. Process second.',deep:'Accountability lives with a person, not a contract.',ctx(){return null},ack(){return null}},
+  {w:'From conversation to delivery.',g:'Click any event to expand the detail.',r:'The process is designed for clarity at every stage.',deep:'Every engagement follows the same rhythm: Discover, Decide, Deliver.',ctx(el){const t=el?.querySelector('.rt-title');return t?t.textContent.trim()+' — click to learn more.':null},ack(el){const t=el?.querySelector('.rt-title');return t?t.textContent.trim()+' — a defining moment.':null}},
+  {w:'Across industries.',g:'Each industry presents different challenges.',r:'Breadth of experience. Depth of execution.',deep:'The common thread is structured execution, regardless of industry.',ctx(){return null},ack(){return null}},
+  {w:'A note from the founder.',g:'Read the philosophy behind the practice.',r:'The founder speaks directly.',deep:'Fragmented execution is the problem. Accountable partnership is the answer.',ctx(){return null},ack(){return null}},
+  {w:'We\'re ready when you are.',g:'Tell us about your business.',r:'The next step is entirely yours.',deep:'Start with your objective. No commitment.',ctx(){return null},ack(){return null}}
+];
+function trackInt(el){
+  H.p.sectionInts++;H.p.allInts++;
+  if(!el)return;
+  if(el.classList.contains('cap-item'))H.p.ints.caps.push(el.dataset.cap);
+  if(el.classList.contains('rt-event'))H.p.ints.events.push(el.textContent.trim())
+}
+function hostHide(){H.el.classList.remove('visible');H.dt.classList.remove('pulse');clearTimeout(H.msgTimer)}
+function getMsg(){
+  const m=MSGS[H.section];if(!m)return null;
+  switch(H.state){
+    case'WELCOME':return m.w;
+    case'HOVERING':return (m.ctx?m.ctx(H.hoverEl):null)||m.g;
+    case'EXPLORING':return (m.ack?m.ack(H.clickEl):null)||m.g;
+    case'RETURNING':return m.r||m.w;
+    case'READY_TO_LEAVE':return m.g||m.w;
+    case'DEEP_DIVE':return m.deep||m.r||m.w;
+    default:return null
+  }
+}
+function go(state){
+  if(state===H.state&&state!=='OBSERVING'&&state!=='HOVERING')return;
+  H.prev=H.state;H.state=state;H.entry=Date.now();clearTimeout(H.msgTimer);
+  switch(state){
+    case'OBSERVING':hostHide();break;
+    case'WELCOME':case'HOVERING':case'EXPLORING':case'RETURNING':case'READY_TO_LEAVE':case'DEEP_DIVE':{
+      if(state==='DEEP_DIVE')H.p.deepShown.add(H.section);
+      const t=getMsg();
+      if(!t){go('OBSERVING');return}
+      H.tx.textContent=t;H.dt.classList.add('pulse');H.el.classList.add('visible');H.lastAct=Date.now();
+      const dur={WELCOME:H.D.welcome,HOVERING:H.D.hover,EXPLORING:H.D.explore,RETURNING:H.D.reflect,READY_TO_LEAVE:H.D.welcome,DEEP_DIVE:H.D.deep}[state];
+      if(dur)H.msgTimer=setTimeout(()=>go('OBSERVING'),dur);
+      break
+    }
+    default:hostHide()
+  }
+}
+function decide(trigger,data){
+  const idle=Date.now()-H.lastAct,st=Date.now()-H.entry;
+  switch(H.state){
+    case'ARRIVED':if(trigger==='tick'&&st>H.D.arrive)return go('WELCOME');break;
+    case'WELCOME':
+      if(trigger==='hover'&&st>2500&&H.hoverEl)return go('HOVERING');
+      if(trigger==='click'&&data)return go('EXPLORING');
+      break;
+    case'OBSERVING':
+      if(trigger==='hover'&&H.hoverEl)return go('HOVERING');
+      if(trigger==='click'&&data)return go('EXPLORING');
+      if(trigger==='section'){
+        if(data>=TOTAL-1)return go('READY_TO_LEAVE');
+        if(H.seen.has(data)&&(H.rvs.get(data)||0)>0)return go('RETURNING');
+        return go('WELCOME')
+      }
+      if(trigger==='tick'){
+        const dw=Date.now()-H.p.sectionEntry;
+        if(dw>10000&&H.p.sectionInts>=1&&!H.p.deepShown.has(H.section)&&H.section<TOTAL-1)return go('DEEP_DIVE')
+      }
+      break;
+    case'HOVERING':
+      if(trigger==='hover'&&H.hoverEl){const t=getMsg();if(t&&H.tx.textContent!==t){H.tx.textContent=t;H.lastAct=Date.now();clearTimeout(H.msgTimer);H.msgTimer=setTimeout(()=>go('OBSERVING'),H.D.hover)}return}
+      if(trigger==='unhover')return go('OBSERVING');
+      if(trigger==='click'&&data)return go('EXPLORING');
+      break;
+    case'EXPLORING':
+      if(trigger==='click'&&data){H.clickEl=data;const t=getMsg();if(t){H.tx.textContent=t;H.lastAct=Date.now();clearTimeout(H.msgTimer);H.msgTimer=setTimeout(()=>go('OBSERVING'),H.D.explore)}return}
+      if(trigger==='hover'&&st>1000&&H.hoverEl)return go('HOVERING');
+      break;
+    case'RETURNING':
+      if(trigger==='section'){go('OBSERVING');decide(trigger,data);return}
+      if(trigger==='hover'&&st>1500&&H.hoverEl)return go('HOVERING');
+      break;
+    case'DEEP_DIVE':
+      if(trigger==='section'){go('OBSERVING');decide(trigger,data);return}
+      if(trigger==='hover'&&st>1500&&H.hoverEl)return go('HOVERING');
+      if(trigger==='click'&&data)return go('EXPLORING');
+      break;
+    case'READY_TO_LEAVE':
+      if(trigger==='section'){go('OBSERVING');decide(trigger,data);return};
+      break
+  }
+  if(trigger==='tick'&&idle>H.D.idle&&H.state!=='ARRIVED'&&H.state!=='WELCOME'&&H.el.classList.contains('visible'))hostHide()
+}
+function onSectionChange(si){
+  if(si===H.section)return;
+  H.section=si;H.p.sectionEntry=Date.now();H.p.sectionInts=0;H.lastAct=Date.now();
+  if(!H.seen.has(si))H.seen.add(si);else H.rvs.set(si,(H.rvs.get(si)||0)+1);
+  decide('section',si)
+}
+const _origU=updateSlides;
+updateSlides=function(){_origU();const si=Math.round(scrollProgress*(TOTAL-1));if(si!==window._lastSec){window._lastSec=si;console.log('MONKEY section='+si);onSectionChange(si)}};
+const HOST_SEL='a,.btn,.btn-ot,.nav-cta,button,.cap-item,.ew-item,.ew-filter,.rt-event,.menu-item,.ind-item';
+document.querySelectorAll(HOST_SEL).forEach(el=>{
+  el.addEventListener('mouseenter',()=>{
+    if(H.unhoverTimer){clearTimeout(H.unhoverTimer);H.unhoverTimer=null}
+    if(el&&el!==H.hoverEl)trackInt(el);
+    H.hoverEl=el;H.lastAct=Date.now();decide('hover')
+  });
+  el.addEventListener('mouseleave',()=>{H.unhoverTimer=setTimeout(()=>{H.unhoverTimer=null;H.hoverEl=null;decide('unhover')},80)});
+  el.addEventListener('click',()=>{H.clickEl=el;if(el)trackInt(el);H.lastAct=Date.now();decide('click',el)})
+});
+H.tickTimer=setInterval(()=>decide('tick'),500);
+
+/* ── M03: Capability hover ── */
+document.querySelectorAll('.cap-item').forEach(el=>{
+  el.addEventListener('mouseenter',()=>{
+    document.querySelectorAll('.cap-item').forEach(c=>{c.style.opacity='.4'});
+    el.style.opacity='1';
+    el.style.borderTopColor='var(--color-content)';
+  });
+  el.addEventListener('mouseleave',()=>{
+    document.querySelectorAll('.cap-item').forEach(c=>{c.style.opacity='1';c.style.borderTopColor=''})
+  })
+});
+
+/* ── M05: Evidence Wall ── */
+(function(){
+  const grid=document.getElementById('ew-grid'),filters=document.getElementById('ew-filters'),metrics=document.getElementById('ew-metrics');
+  if(!grid||!filters)return;
+  const clients=[
+    {name:'Disney',industry:'Media',objective:'Global content distribution infrastructure'},
+    {name:'Amazon',industry:'Technology',objective:'Supply chain optimization at scale'},
+    {name:'Nickelodeon',industry:'Media',objective:'Digital content strategy & production'},
+    {name:'Viacom18',industry:'Media',objective:'Multi-platform brand architecture'},
+    {name:'Spruce',industry:'Health',objective:'Patient experience platform redesign'},
+    {name:'Fireblaze',industry:'Finance',objective:'Real-time risk assessment system'},
+    {name:'OK Pharma',industry:'Health',objective:'Regulatory compliance automation'},
+    {name:'Zesh',industry:'Finance',objective:'Customer acquisition intelligence'}
+  ];
+  const industries=[...new Set(clients.map(c=>c.industry))];
+  function render(filter){
+    grid.innerHTML='';
+    const filtered=filter==='All'?clients:clients.filter(c=>c.industry===filter);
+    filtered.forEach(c=>{
+      const el=document.createElement('div');el.className='ew-item';
+      el.innerHTML='<span class="ew-hint">'+c.objective+'</span>'+c.name;
+      grid.appendChild(el)
+    });
+    metrics.innerHTML='<div class="metric-item"><span class="metric-val">'+filtered.length+'</span><span class="metric-lbl">Partners</span></div><div class="metric-item"><span class="metric-val">'+industries.length+'</span><span class="metric-lbl">Industries</span></div><div class="metric-item"><span class="metric-val">100%</span><span class="metric-lbl">Accountable</span></div>'
+  }
+  filters.innerHTML='<button class="ew-filter active" data-filter="All">All</button>';
+  industries.forEach(ind=>{filters.innerHTML+='<button class="ew-filter" data-filter="'+ind+'">'+ind+'</button>'});
+  filters.querySelectorAll('.ew-filter').forEach(btn=>{
+    btn.addEventListener('click',()=>{
+      filters.querySelectorAll('.ew-filter').forEach(b=>b.classList.remove('active'));
+      btn.classList.add('active');
+      render(btn.dataset.filter)
+    })
+  });
+  render('All')
+})();
+
+/* ── M07: Process Timeline ── */
+(function(){
+  const container=document.getElementById('rt-events');
+  if(!container)return;
+  const events=[
+    {source:'Initial Call',title:'Discover shared priorities.',context:'Week 1 — Discovery',detail:'The conversation reveals overlapping needs across departments. We map the landscape.'},
+    {source:'Strategy Session',title:'Agree on a phased roadmap.',context:'Week 2 — Planning',detail:'Options are evaluated. The team chooses the path that balances speed with thoroughness.'},
+    {source:'Execution',title:'First milestone delivered.',context:'Week 5 — Delivery',detail:'The first deliverable is completed ahead of schedule, building momentum for the next phase.'},
+    {source:'Review',title:'Metrics show measurable improvement.',context:'Week 8 — Review',detail:'Data confirms the approach is working. Adjustments are made based on real results.'},
+    {source:'Feedback',title:'Team expresses confidence.',context:'Week 10 — Feedback',detail:'Stakeholder feedback validates the process and the partnership.'},
+    {source:'Delivery',title:'Final handover with documentation.',context:'Week 14 — Handover',detail:'Full documentation, training, and knowledge transfer completed.'}
+  ];
+  events.forEach(ev=>{
+    const div=document.createElement('div');div.className='rt-event';
+    div.innerHTML='<div class="rt-source">'+ev.source+'</div><div class="rt-title">'+ev.title+'</div><div class="rt-context">'+ev.context+'</div><div class="rt-detail"><div class="rt-detail-inner">'+ev.detail+'</div></div>';
+    div.addEventListener('click',()=>div.classList.toggle('expanded'));
+    container.appendChild(div)
+  })
+})();
+
+/* ── M10: Placeholder cycling ── */
+(function(){
+  const input=document.getElementById('main-input');
+  if(!input)return;
+  const placeholders=["We're expanding.","We're stuck.","We're rebuilding.","We're exploring."];
+  let pi=0;
+  setInterval(()=>{
+    if(document.activeElement!==input){pi=(pi+1)%placeholders.length;input.placeholder=placeholders[pi]}
+  },4000)
+})();
+
+/* ── Menu toggle ── */
+const hamToggle=document.getElementById('ham-toggle'),menuOverlay=document.getElementById('menu-overlay');
+function openMenu(){menuOverlay.classList.add('open');hamToggle.classList.add('open');hamToggle.setAttribute('aria-expanded','true')}
+function closeMenu(){menuOverlay.classList.remove('open');hamToggle.classList.remove('open');hamToggle.setAttribute('aria-expanded','false')}
+hamToggle.addEventListener('click',()=>{menuOverlay.classList.contains('open')?closeMenu():openMenu()});
+menuOverlay.addEventListener('click',(e)=>{if(e.target===menuOverlay)closeMenu()});
+document.querySelectorAll('.menu-item').forEach(item=>{item.addEventListener('click',()=>{const idx=parseInt(item.dataset.section);if(!isNaN(idx)&&typeof snapTo==='function')snapTo(idx);closeMenu()})});
+document.querySelector('.menu-cta')?.addEventListener('click',closeMenu);
+document.addEventListener('keydown',(e)=>{if(e.key==='Escape'&&menuOverlay.classList.contains('open'))closeMenu()});
+document.querySelectorAll('.nav-links a').forEach(a=>{a.addEventListener('click',(e)=>{e.preventDefault();const idx=parseInt(a.dataset.section);if(!isNaN(idx))snapTo(idx)})});
+document.getElementById('nav-cta')?.addEventListener('click',()=>snapTo(TOTAL-1));
+</script>
+</body>
+</html>
